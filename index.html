@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farmer Support App - Hackathon MVP</title>
+<style>
+/* GENERAL STYLING */
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+  padding: 0;
+  background: #e6f2ea;
+}
+header {
+  background: #2e7d32;
+  color: white;
+  padding: 20px;
+  text-align: center;
+  font-size: 1.8em;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+.container {
+  max-width: 900px;
+  margin: auto;
+  padding: 20px;
+}
+section {
+  background: white;
+  padding: 20px;
+  margin: 20px 0;
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  transition: transform 0.2s;
+}
+section:hover {
+  transform: translateY(-3px);
+}
+input, select, button {
+  padding: 10px;
+  margin: 8px 0;
+  width: 100%;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 1em;
+}
+button {
+  background: #2e7d32;
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.2s;
+}
+button:hover {
+  background: #1b5e20;
+}
+.hidden {display: none;}
+.error {color: red; font-size: 0.9em;}
+.listing {
+  border: 1px solid #ddd;
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 8px;
+  background: #f9fff9;
+}
+.verified {color: green; font-weight: bold;}
+.logout-btn {
+  background: #c62828;
+  margin-bottom: 15px;
+}
+.logout-btn:hover {
+  background: #8e0000;
+}
+/* Section titles */
+h2 {
+  font-size: 1.4em;
+  margin-bottom: 10px;
+}
+</style>
+</head>
+<body>
+
+<header>🌱 Farmer Support App</header>
+
+<div class="container">
+
+<!-- LOGIN PAGE -->
+<section id="login-section">
+<h2>Login</h2>
+<label>Email</label>
+<input type="email" id="email" placeholder="Enter email">
+<label>Password</label>
+<input type="password" id="password" placeholder="Enter password">
+<button onclick="login()">Login</button>
+<p id="login-error" class="error"></p>
+<p><b>Demo Credentials:</b> Email: farmer@example.com | Password: 12345</p>
+</section>
+
+<!-- MAIN APP -->
+<div id="app-section" class="hidden">
+<button class="logout-btn" onclick="logout()">Logout</button>
+
+<!-- Expenditure Tracker -->
+<section>
+<h2>💰 Expenditure & Profit Tracker</h2>
+<label>Total Income</label>
+<input type="number" id="income" placeholder="Enter income">
+<label>Total Expenses</label>
+<input type="number" id="expenses" placeholder="Enter expenses">
+<button onclick="calculateProfit()">Calculate</button>
+<p id="finance-result"></p>
+</section>
+
+<!-- Subsidy Info -->
+<section>
+<h2>📜 Subsidy & Scheme Insights</h2>
+<label>Select Crop</label>
+<select id="crop">
+<option value="wheat">Wheat</option>
+<option value="rice">Rice</option>
+<option value="cotton">Cotton</option>
+</select>
+<button onclick="showSubsidy()">Check Subsidy</button>
+<p id="subsidy-result"></p>
+</section>
+
+<!-- Marketplace -->
+<section>
+<h2>🛒 Marketplace</h2>
+<label>Product Name</label>
+<input type="text" id="product-name">
+<label>Price</label>
+<input type="number" id="product-price">
+<label>Verified Seller?</label>
+<select id="verified">
+<option value="yes">Yes</option>
+<option value="no">No</option>
+</select>
+<button onclick="addListing()">Add Listing</button>
+<div id="market-listings"></div>
+</section>
+
+<!-- Language Toggle -->
+<section>
+<h2>🌍 Language</h2>
+<button onclick="changeLanguage('en')">English</button>
+<button onclick="changeLanguage('hi')">हिंदी</button>
+<p id="lang-text">Welcome Farmer! This app helps you with finance, subsidies, and fair marketplace.</p>
+</section>
+
+<!-- Weather/Crop Forecast -->
+<section>
+<h2>🌤️ Weather & Crop Forecast</h2>
+<label>Select Crop</label>
+<select id="forecast-crop">
+<option value="rice">Rice</option>
+<option value="wheat">Wheat</option>
+<option value="cotton">Cotton</option>
+</select>
+<button onclick="showForecast()">Show Forecast</button>
+<p id="forecast-result"></p>
+</section>
+
+</div>
+</div>
+
+<script>
+// LOGIN FUNCTION
+function login(){
+  const email=document.getElementById("email").value;
+  const pass=document.getElementById("password").value;
+  const error=document.getElementById("login-error");
+  if(email==="farmer@example.com" && pass==="12345"){
+    document.getElementById("login-section").classList.add("hidden");
+    document.getElementById("app-section").classList.remove("hidden");
+  }else{
+    error.textContent="Invalid email or password!";
+  }
+}
+// LOGOUT
+function logout(){
+  document.getElementById("app-section").classList.add("hidden");
+  document.getElementById("login-section").classList.remove("hidden");
+  document.getElementById("email").value="";
+  document.getElementById("password").value="";
+  document.getElementById("login-error").textContent="";
+}
+// EXPENDITURE
+function calculateProfit(){
+  let income=parseFloat(document.getElementById("income").value)||0;
+  let expenses=parseFloat(document.getElementById("expenses").value)||0;
+  let result=income-expenses;
+  let loan=result*0.5;
+  document.getElementById("finance-result").innerHTML=`Profit: ₹${result} <br> Recommended Loan Limit: ₹${loan}`;
+}
+// SUBSIDY
+function showSubsidy(){
+  let crop=document.getElementById("crop").value;
+  let text="";
+  if(crop==="wheat") text="Eligible for MSP support and fertilizer subsidy.";
+  if(crop==="rice") text="Eligible for irrigation subsidy and seed subsidy.";
+  if(crop==="cotton") text="Eligible for crop insurance and pesticide subsidy.";
+  document.getElementById("subsidy-result").textContent=text;
+}
+// MARKETPLACE
+function addListing(){
+  let name=document.getElementById("product-name").value;
+  let price=document.getElementById("product-price").value;
+  let verified=document.getElementById("verified").value;
+  if(!name||!price) return;
+  let div=document.createElement("div");
+  div.classList.add("listing");
+  div.innerHTML=`<b>${name}</b> - ₹${price} ${verified==="yes"? "<span class='verified'>✔ Verified</span>":""}`;
+  document.getElementById("market-listings").appendChild(div);
+  document.getElementById("product-name").value="";
+  document.getElementById("product-price").value="";
+}
+// LANGUAGE TOGGLE
+function changeLanguage(lang){
+  let text=document.getElementById("lang-text");
+  if(lang==="hi") text.textContent="किसान भाई, यह ऐप आपकी वित्तीय योजना, सब्सिडी और बाजार में मदद करता है।";
+  else text.textContent="Welcome Farmer! This app helps you with finance, subsidies, and fair marketplace.";
+}
+// FORECAST
+function showForecast(){
+  const crop=document.getElementById("forecast-crop").value;
+  let forecast="";
+  if(crop==="rice") forecast="This week: Good rainfall expected. Temp: 24°C - 30°C. Suitable for transplanting.";
+  if(crop==="wheat") forecast="This week: Mild rainfall. Temp: 18°C - 25°C. Ideal for sowing.";
+  if(crop==="cotton") forecast="This week: Mostly sunny. Temp: 28°C - 35°C. Good for growth, irrigate as needed.";
+  document.getElementById("forecast-result").textContent=forecast;
+}
+</script>
+</body>
+</html>
